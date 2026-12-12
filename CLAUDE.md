@@ -26,6 +26,22 @@ Neue Dateien in **allen** `.toc`-Dateien eintragen, in derselben Reihenfolge.
 - `wow-api-checker` – API/Events/Interface-Nummern gegen warcraft.wiki.gg und wow-ui-source prüfen.
 - `scales-release` – Version und CHANGELOG für ein CurseForge-Release vorbereiten.
 
+## Modell-Routing (Kosten sparen)
+
+Der Hauptagent läuft auf **Sonnet** (`.claude/settings.json`), Agenten ohne eigenes `model` auf Haiku. Er erledigt einfache und mittlere Aufgaben selbst und delegiert nur, wenn es sich lohnt:
+
+| Aufgabe | Wer | Modell |
+|---|---|---|
+| Frage, Erklärung, einfache Analyse | `advisor` | Haiku |
+| Code durchsuchen (breite Suche) | `Explore` | Haiku |
+| Aufgabe zerlegen, planen (im Plan-Modus: `Plan`) | `planner` | Haiku |
+| Kleine/mittlere Änderung: Text, Locale, ein Modul, klarer Fehler | Hauptagent selbst | Sonnet |
+| Schwerer Bug, Simulator-Umbau, Taint/Secret Values, viele Dateien | `coder` | Opus |
+| Review, Prüfung nach Änderungen | `scales-reviewer` | Sonnet |
+| API/Events/Interface-Nummern prüfen, Release vorbereiten | `wow-api-checker`, `scales-release` | Sonnet |
+
+Regeln: Opus nie für einfache Aufgaben (`coder` nur bei „schwer“ im Plan oder nach gescheitertem Sonnet-Versuch). Kein Agent für Kleinkram. Keine doppelte Arbeit: Ergebnisse von Agenten weiterverwenden. Jedem Agenten nur Ziel, betroffene Dateien und das Ergebnis des Vorgängers mitgeben. Große Funktion: `planner` → Hauptagent bzw. `coder` → `scales-reviewer` einmal am Ende.
+
 ## Veröffentlichen
 
 Wie GoldKompass: Tag `vX.Y.Z` pushen → GitHub Actions + BigWigs-Packager → CurseForge. Siehe `VEROEFFENTLICHEN.md`. Version steht fest in allen `.toc` (`## Version:`), CHANGELOG zweisprachig (English, dann Deutsch).
